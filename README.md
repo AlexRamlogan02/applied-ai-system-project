@@ -91,6 +91,20 @@ These are excerpts from [responses.md](responses.md). The app cited `CEN4010+-+S
 - **What did not work well:** The recorded review identified repeated questions, potentially missing context from images in slides, and unclear formatting or answer choices that were too similar.
 - **What we learned:** A citation and an automated evidence check do not prove a question is clear or correct. Reviewing generated questions against the original notes remains important.
 
+**Human review:** I reviewed one 20-question quiz generated from software
+engineering notes:
+
+| Test input | Evaluation criteria | Result |
+|---|---|---|
+| Questions 3 and 8: product boundary | Questions should cover distinct material. | Fail — both ask the same question and have the same answer. |
+| Questions 9 and 10: planning and historical data | Questions should cover distinct material. | Fail — both test the same relationship in reverse. |
+| Question 18: AI tasks in design | Answer choices should be unambiguous. | Needs improvement — “Find gaps” could reasonably apply to design as well as testing. |
+| Question 11: bounded implementation work | Explanations should clarify the answer. | Needs improvement — the explanation largely restates the answer. |
+| Question 7: lesson plan | Missed-answer feedback should display a source. | Pass — the feedback includes a PDF and page reference. |
+
+The [full output and review](output.md) record these observations. The source
+notes have not been independently checked to confirm answer or citation accuracy.
+
 Run the QuizMe tests with:
 
 ```bash

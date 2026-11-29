@@ -102,6 +102,44 @@ may also differ from the actual application being examined.
 
 ## 8. QuizMe Responsible-AI Reflection
 
+### Limitations and Potential Bias
+
+Unsupported or misleading explanations are a key concern for me. Although
+QuizMe asks Gemini to check questions against retrieved passages and provides
+citations, those checks do not guarantee accuracy. Questions can also repeat
+or have unclear answer choices, and the text-only pipeline can miss important
+information in images.
+
+The quiz may emphasize material that is extracted and retrieved more readily
+than other parts of the notes. In the reviewed quiz, several missed questions
+focused on the same group of pages, though one quiz is not enough to establish
+a systematic bias. Repetition can help students recognize an answer in
+different formats, but repetitive or unclear questions can also reduce the
+usefulness of the quiz.
+
+### Misuse and Safeguards
+
+Someone could accidentally upload sensitive information, which could then be
+sent to Gemini because the RAG pipeline does not filter sensitive content. The
+app currently warns users to avoid uploading sensitive notes. An optional
+review or redaction step before notes are sent would be a useful future
+safeguard; it is not implemented now.
+
+A student could also rely on an unclear or misleading answer and learn
+incorrect information. I recommend checking answers and their citations
+against the original notes. Improving checks for repeated and ambiguous
+questions would be another future safeguard.
+
+### What Surprised Me
+
+Testing made me realize how much the application depends on an external model
+whose internal behavior I do not fully understand. I was surprised to see
+repeated and unclear questions and potentially missing context despite the
+retrieval and evidence checks. This showed me that connecting an AI model to
+source documents does not remove the need to review its output.
+
+### Collaboration With AI
+
 I collaborated with AI throughout QuizMe's development. I asked it to question
 me about my requirements so I could align on a system design, draft code for
 features I struggled with, and identify gaps I had missed in test outputs. I
@@ -119,11 +157,3 @@ external-source lookup to reduce cost and keep the notes as the source of
 evidence. The current implementation generates and checks explanations before
 the quiz, but displays them only for missed questions; generating explanations
 only after an incorrect answer remains a possible improvement.
-
-Unsupported explanations are a key concern for me. Although the system asks
-Gemini to check questions against retrieved passages and provides citations,
-those checks do not guarantee accuracy. The recorded quiz also contained
-repeated questions and some explanations that mainly restated the answer, and
-the text-only pipeline can miss information in images. Students should use the
-citations to check answers against their original notes rather than relying on
-the quiz alone.
