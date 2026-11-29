@@ -1,0 +1,40 @@
+flowchart LR
+    Student["Student"]
+
+    subgraph System["Study RAG system"]
+        UI["Streamlit interface<br/>Upload notes, choose difficulty,<br/>take quiz and view results"]
+        Ingest["Document processing<br/>Extract and chunk notes"]
+        Index[("Session-only<br/>notes index")]
+        Retriever["Retriever<br/>Find relevant note passages"]
+        Agent["Quiz generation<br/>Create candidate questions"]
+        Evaluator["Automated evaluator<br/>Check questions and explanations<br/>against the notes"]
+        Gate{"At least 5<br/>valid questions?"}
+        Insufficient["Report insufficient evidence"]
+        Quiz["Quiz<br/>5-20 multiple-choice questions"]
+        Results["Results and feedback<br/>Score, correct answers, and<br/>cited explanations for missed questions"]
+        Scores[("Session-only saved scores<br/>Average by document set")]
+        Logs[("Operational logs")]
+    end
+
+    Gemini["Gemini API"]
+    Tester["Unit tests<br/>Mock Gemini responses"]
+    Reviewer["Human reviewer<br/>Evaluate sample quizzes"]
+
+    Student -->|"PDF or PPTX notes"| UI
+    UI --> Ingest --> Index --> Retriever --> Agent --> Evaluator --> Gate
+    UI -->|"Difficulty"| Agent
+    Agent <--> Gemini
+    Evaluator <--> Gemini
+    Gate -->|"No"| Insufficient --> UI
+    Gate -->|"Yes"| Quiz -->|"Answers submitted"| Results
+    UI -->|"Answers"| Quiz
+    Results -->|"Optionally save score"| Scores
+    Scores -->|"Average for document set"| UI
+    Results --> Student
+
+    Ingest -.-> Logs
+    Agent -.-> Logs
+    Evaluator -.-> Logs
+    Results -.-> Logs
+    Tester -.->|"Check core logic"| System
+    Reviewer -.->|"Check AI output"| Results

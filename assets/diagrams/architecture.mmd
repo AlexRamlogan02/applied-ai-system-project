@@ -1,0 +1,52 @@
+flowchart TD
+    Student["Student"]
+
+    subgraph App["Local Python application"]
+        UI["Streamlit interface<br/>Upload notes; choose difficulty"]
+        Input["Validate uploads<br/>Up to 2 PDFs or PPTX files<br/>110 pages/slides total; text only<br/>Report failures and allow valid files"]
+        Extract["Extract text and document/page/slide metadata"]
+        Chunk["Chunk notes"]
+        Embed["Generate embeddings"]
+        Index[("Session-only vector index<br/>Chunks and source metadata")]
+        Retriever["Retrieve relevant passages"]
+        Generate["Generate distinct question candidates<br/>Target: under 30 seconds after processing"]
+        Validate["Validate candidates against retrieved notes<br/>Correct answer and all option explanations supported"]
+        Gate{"At least 5 valid questions?"}
+        Insufficient["Report insufficient evidence<br/>No quiz"]
+        Quiz["Present 5-20 questions<br/>4 options; one correct answer"]
+        Submit["Submit after all questions are answered"]
+        Grade["Calculate score and identify missed questions"]
+        Results["Show score and correct answers<br/>Explain missed questions with citations<br/>Warn that AI results may contain errors"]
+        Save["Optionally save score<br/>Show average for the same document set"]
+        State[("Session state<br/>Documents, quizzes, and saved scores")]
+        Logs[("Operational logs<br/>No note text, quiz content, or API keys")]
+    end
+
+    subgraph External["External services"]
+        Gemini["Gemini API<br/>Question generation and evidence checking"]
+    end
+
+    subgraph Quality["Testing and human checks"]
+        Tests["Unit tests<br/>Mock Gemini responses"]
+        Human["Human evaluation<br/>Review quiz quality on sample notes"]
+    end
+
+    Student --> UI --> Input
+    Input -->|"Valid files"| Extract --> Chunk --> Embed --> Index
+    Input -->|"Failed file"| UI
+    UI -->|"Generate quiz"| Retriever
+    Index --> Retriever --> Generate --> Validate --> Gate
+    Generate <--> Gemini
+    Validate <--> Gemini
+    Gate -->|"Fewer than 5"| Insufficient --> UI
+    Gate -->|"5-20 valid questions"| Quiz --> Submit --> Grade --> Results --> Save
+    Save <--> State
+    UI <--> State
+    Results --> Student
+    Save --> Student
+
+    Input -.-> Logs
+    Generate -.-> Logs
+    Validate -.-> Logs
+    Tests -.->|"Exercise core logic"| App
+    Human -.->|"Review sample quiz results"| Results

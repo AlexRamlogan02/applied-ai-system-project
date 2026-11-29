@@ -1,5 +1,10 @@
 google-genai>=1.0.0
+httpx>=0.27.0
 python-dotenv>=1.0.0
+pypdf>=5.0.0
+python-pptx>=1.0.0
+sentence-transformers>=3.0.0
+streamlit>=1.40.0
 
 # CA bundle, transitive. Pinned forward past the revoked emSign intermediates,
 # so a cached older wheel can't satisfy this file. google-genai verifies its

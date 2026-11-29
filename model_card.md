@@ -99,3 +99,31 @@ may also differ from the actual application being examined.
 - Verify answers and citations against the original documentation and code.
 - Treat refusals as uncertainty, not proof that information does not exist.
 - Do not rely on generated guidance alone for security-sensitive decisions.
+
+## 8. QuizMe Responsible-AI Reflection
+
+I collaborated with AI throughout QuizMe's development. I asked it to question
+me about my requirements so I could align on a system design, draft code for
+features I struggled with, and identify gaps I had missed in test outputs. I
+reviewed the generated quiz results and used those observations to identify
+areas that need improvement.
+
+I accepted the suggestion to reduce the MVP's scope, including limiting the
+number and types of uploaded files and the quiz length. This made the project
+more manageable while keeping its main study workflow.
+
+I revised the approach to explanations and outside sources. I wanted feedback
+only for missed questions and explanations grounded in the uploaded notes,
+rather than relying on outside lookup or inference. For the MVP, I deferred
+external-source lookup to reduce cost and keep the notes as the source of
+evidence. The current implementation generates and checks explanations before
+the quiz, but displays them only for missed questions; generating explanations
+only after an incorrect answer remains a possible improvement.
+
+Unsupported explanations are a key concern for me. Although the system asks
+Gemini to check questions against retrieved passages and provides citations,
+those checks do not guarantee accuracy. The recorded quiz also contained
+repeated questions and some explanations that mainly restated the answer, and
+the text-only pipeline can miss information in images. Students should use the
+citations to check answers against their original notes rather than relying on
+the quiz alone.
