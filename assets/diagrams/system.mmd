@@ -1,40 +1,43 @@
-flowchart LR
-    Student["Student"]
+flowchart TD
+    title["DocuBot system: four terminal modes"]
+    user["User at terminal"]
+    docs["docs/: Markdown and text documents"]
+    menu["CLI: choose a mode"]
+    naivequestion["User question or sample queries"]
+    retrievalquestion["User question or sample queries"]
+    loader["Document loader and lexical index"]
+    retriever["Retriever: rank relevant passages"]
+    gemini["Gemini: generate grounded content"]
 
-    subgraph System["Study RAG system"]
-        UI["Streamlit interface<br/>Upload notes, choose difficulty,<br/>take quiz and view results"]
-        Ingest["Document processing<br/>Extract and chunk notes"]
-        Index[("Session-only<br/>notes index")]
-        Retriever["Retriever<br/>Find relevant note passages"]
-        Agent["Quiz generation<br/>Create candidate questions"]
-        Evaluator["Automated evaluator<br/>Check questions and explanations<br/>against the notes"]
-        Gate{"At least 5<br/>valid questions?"}
-        Insufficient["Report insufficient evidence"]
-        Quiz["Quiz<br/>5-20 multiple-choice questions"]
-        Results["Results and feedback<br/>Score, correct answers, and<br/>cited explanations for missed questions"]
-        Scores[("Session-only saved scores<br/>Average by document set")]
-        Logs[("Operational logs")]
-    end
+    user --> menu
+    docs --> loader
+    menu -->|"1: LLM"| naivequestion
+    naivequestion -->|"Ungrounded question"| naive["Gemini: ungrounded answer"]
+    naive --> answer["Answer in terminal"]
+    menu -->|"2: retrieval or 3: RAG"| retrievalquestion
+    retrievalquestion --> retriever
+    loader --> retriever
+    retriever -->|"2: passages"| answer
+    retriever -->|"3: passages"| gemini
+    retriever -->|"No relevant passages"| refusal["Refusal in terminal"]
+    gemini -->|"RAG answer"| answer
 
-    Gemini["Gemini API"]
-    Tester["Unit tests<br/>Mock Gemini responses"]
-    Reviewer["Human reviewer<br/>Evaluate sample quizzes"]
+    menu -->|"4: Quiz Me!"| select["Select document headings and terms as retrieval seeds"]
+    loader --> select
+    select --> quizretrieve["Lexical retriever: retrieve source passages"]
+    loader --> quizretrieve
+    quizretrieve -->|"Passages and filenames"| quizgen["Gemini: generate five grounded multiple-choice questions"]
+    quizgen --> evaluator["Evaluator: check quiz structure, answers, and source references"]
+    evaluator -->|"Five structurally valid questions"| quiz["Terminal quiz: one question at a time"]
+    evaluator -->|"Cannot produce five"| stop["Explain the problem and stop"]
+    user -->|"Answers"| quiz
+    quiz --> grade["Grade against generated answer key"]
+    grade --> results["Score and missed questions: correct answers and sources"]
+    results --> user
 
-    Student -->|"PDF or PPTX notes"| UI
-    UI --> Ingest --> Index --> Retriever --> Agent --> Evaluator --> Gate
-    UI -->|"Difficulty"| Agent
-    Agent <--> Gemini
-    Evaluator <--> Gemini
-    Gate -->|"No"| Insufficient --> UI
-    Gate -->|"Yes"| Quiz -->|"Answers submitted"| Results
-    UI -->|"Answers"| Quiz
-    Results -->|"Optionally save score"| Scores
-    Scores -->|"Average for document set"| UI
-    Results --> Student
-
-    Ingest -.-> Logs
-    Agent -.-> Logs
-    Evaluator -.-> Logs
-    Results -.-> Logs
-    Tester -.->|"Check core logic"| System
-    Reviewer -.->|"Check AI output"| Results
+    tester["Automated tests: mocked model and quiz cases"] -.-> evaluator
+    tester -.-> grade
+    reviewer["Human reviewer: check questions and answers against cited docs"] -.-> results
+    docs -.-> reviewer
+    note["Gemini judges evidence sufficiency; structural checks and citations do not guarantee factual correctness."]
+    note -.-> evaluator

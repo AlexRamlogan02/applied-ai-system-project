@@ -90,8 +90,12 @@ This tool supports multiple modes including:
 - naive LLM generation  
 - retrieval only  
 - full RAG (retrieval plus generation)
+- Quiz Me! (a five-question, document-grounded quiz; requires a Gemini API key)
 
-Each mode helps you explore different system behaviors.
+Quiz Me! asks questions one at a time and shows your score, correct answers,
+and source filenames for missed questions after completion. Retrieved passages
+are sent to Gemini; do not include sensitive information in the documents.
+Generated answers should be verified against their cited sources.
 
 ## 6. Troubleshooting
 

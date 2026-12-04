@@ -158,6 +158,53 @@ class DocuBot:
         results.sort(key=lambda result: result[:3], reverse=True)
         return [(filename, text) for _, _, _, filename, text in results[:top_k]]
 
+    def retrieve_quiz_snippets(self, per_document=3):
+        """Retrieve a small, varied set of passages across the loaded documents."""
+        if per_document < 1:
+            raise ValueError("per_document must be positive")
+
+        paragraph_count = sum(
+            len(re.split(r"\n\s*\n", text.strip())) for _, text in self.documents
+        )
+        snippets = []
+        seen = set()
+        for filename, text in self.documents:
+            headings = re.findall(r"(?m)^#{1,6}\s+.+$", text)
+            selected = 0
+            for heading in headings:
+                for seed in sorted(_words(heading), key=lambda word: (-len(word), word)):
+                    matches = self.retrieve(seed, top_k=paragraph_count)
+                    passage = next(
+                        (passage for source, passage in matches
+                         if source == filename and passage.splitlines()[0] == heading
+                         and (source, passage) not in seen),
+                        None,
+                    )
+                    if passage:
+                        snippets.append((filename, passage))
+                        seen.add((filename, passage))
+                        selected += 1
+                        break
+                if selected == per_document:
+                    break
+            if selected == per_document:
+                continue
+            for paragraph in re.split(r"\n\s*\n", text.strip()):
+                seeds = sorted(_words(paragraph), key=lambda word: (-len(word), word))[:3]
+                for seed in seeds:
+                    for source, passage in self.retrieve(seed, top_k=paragraph_count):
+                        if source != filename or (source, passage) in seen:
+                            continue
+                        snippets.append((source, passage))
+                        seen.add((source, passage))
+                        selected += 1
+                        break
+                    if selected == per_document:
+                        break
+                if selected == per_document:
+                    break
+        return snippets
+
     # -----------------------------------------------------------
     # Answering Modes
     # -----------------------------------------------------------

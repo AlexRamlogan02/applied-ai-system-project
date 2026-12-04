@@ -13,7 +13,9 @@ Experiment with:
 """
 
 import os
+import httpx
 from google import genai
+from google.genai import errors
 
 # Central place to update the model name if needed.
 # You can swap this for a different Gemini model in the future.
@@ -40,6 +42,41 @@ class GeminiClient:
             )
 
         self.client = genai.Client(api_key=api_key)
+
+    def generate_quiz(self, snippets):
+        """Request a JSON quiz grounded only in the retrieved passages."""
+        context = "\n\n".join(
+            f"File: {filename}\n{passage}" for filename, passage in snippets
+        )
+        prompt = f"""Create a quiz using only the documentation passages below.
+Write exactly five distinct, unambiguous multiple-choice questions covering
+different material when possible. Each question must have four distinct
+options, exactly one correct answer supported by its cited passage, and the
+exact source filename. Do not use outside knowledge. Do not write explanations.
+If the passages cannot support five questions, set insufficient_evidence to
+true and return an empty questions array.
+
+Return JSON in this shape:
+{{"insufficient_evidence": false, "questions": [
+  {{"question": "...", "options": ["...", "...", "...", "..."],
+    "correct_answer": "A", "source": "filename.md"}}
+]}}
+The correct_answer must be A, B, C, or D, corresponding to the options in order.
+
+Documentation passages:
+{context}
+"""
+        try:
+            response = self.client.models.generate_content(
+                model=GEMINI_MODEL_NAME,
+                contents=prompt,
+                config={"response_mime_type": "application/json"},
+            )
+        except (errors.APIError, httpx.RequestError) as exc:
+            raise RuntimeError(f"Quiz generation failed: {exc}") from exc
+        if not response.text:
+            raise RuntimeError("Quiz generation failed: Gemini returned an empty response.")
+        return response.text
 
     # -----------------------------------------------------------
     # Phase 0: naive generation over full docs

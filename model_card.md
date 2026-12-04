@@ -4,12 +4,14 @@
 
 DocuBot helps developers explore a small collection of documentation and
 compare ungrounded generation, retrieval, and retrieval-augmented generation
-(RAG). The documents describe a sample application; they are not themselves a
-running backend.
+(RAG). Quiz Me! also uses retrieved passages to generate a five-question
+multiple-choice quiz. The documents describe a sample application; they are not
+themselves a running backend.
 
-Inputs are a question, Markdown or text files in the docs folder, and, for LLM
-modes, a Gemini API key. Outputs are generated answers, retrieved passages with
-filenames, or a refusal when retrieval finds no qualifying passage.
+Inputs are a question or quiz answers, Markdown or text files in the docs folder,
+and, for LLM modes, a Gemini API key. Outputs include generated answers,
+retrieved passages with filenames, quiz results, or a refusal when retrieval
+finds no qualifying passage.
 
 ## 2. Retrieval Design
 
@@ -36,6 +38,11 @@ question.
 - **RAG:** Retrieves passages and calls Gemini only if there are matches.
   The prompt asks it to use only those passages, refuse when evidence is
   insufficient, and mention source files.
+- **Quiz Me!:** Uses section-based retrieval seeds to select passages across
+  the docs, then asks Gemini for five questions and source filenames in one
+  request. The app checks the response structure and source names, but does
+  not independently verify factual support. It displays the score and correct
+  answers and sources for missed questions after the quiz.
 
 The configured model is `gemini-3.1-flash-lite`. Prompt instructions and
 citations improve traceability but do not guarantee a correct answer.
